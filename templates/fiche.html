@@ -1,0 +1,9 @@
+{{template "header" .}}
+<h2>{{.Film.Title}}</h2>
+{{if .Film.Poster_path}}<img src="https://image.tmdb.org/t/p/w342{{.Film.Poster_path}}" alt="Affiche de {{.Film.Title}}">{{end}}
+<p><em>{{.Film.Tagline}}</em></p>
+<p>Sortie : {{.Film.Release_date}} - Durée : {{.Film.Runtime}} min - Note : {{printf "%.1f" .Film.Vote_average}}</p>
+<p>Genres : {{range .Film.Genres}}{{.Name}} {{end}}</p>
+<p>{{.Film.Overview}}</p>
+<p><a href="/catalogue">Retour au catalogue</a></p>
+{{template "footer" .}}

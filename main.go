@@ -4,6 +4,8 @@ import (
 	"html/template"
 	"log"
 	"net/http"
+	"strconv"
+	"strings"
 )
 
 var tpl = template.Must(template.ParseGlob("templates/*.html"))
@@ -11,6 +13,7 @@ var tpl = template.Must(template.ParseGlob("templates/*.html"))
 type PageData struct {
 	Titre   string
 	Films   []Film
+	Film    FilmDetail
 	Code    int
 	Message string
 }
@@ -46,11 +49,31 @@ func catalogue(w http.ResponseWriter, req *http.Request) {
 	render(w, "catalogue.html", 200, PageData{Titre: "Catalogue", Films: films})
 }
 
+func fiche(w http.ResponseWriter, req *http.Request) {
+	id, err := strconv.Atoi(req.URL.Query().Get("id"))
+	if err != nil || id <= 0 {
+		erreur(w, 400, "Identifiant de film invalide.")
+		return
+	}
+	d, err := Detail(id)
+	if err != nil {
+		log.Println("erreur API :", err)
+		if strings.Contains(err.Error(), "404") {
+			erreur(w, 404, "Ce film n'existe pas.")
+		} else {
+			erreur(w, 502, "Le service de films ne repond pas pour le moment.")
+		}
+		return
+	}
+	render(w, "fiche.html", 200, PageData{Titre: d.Title, Film: d})
+}
+
 func main() {
 	http.HandleFunc("/", accueil)
 	http.HandleFunc("/catalogue", catalogue)
+	http.HandleFunc("/film", fiche)
 	http.Handle("/static/", http.StripPrefix("/static/", http.FileServer(http.Dir("static"))))
 
-	log.Println("Serveur lance sur http://localhost:8080")
+	log.Println("Serveur lance sur http://localhost:8080/")
 	log.Fatal(http.ListenAndServe(":8080", nil))
 }

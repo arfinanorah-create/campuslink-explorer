@@ -28,6 +28,23 @@ type pageTopRated struct {
 	Results []Film
 }
 
+type Genre struct {
+	Id   int
+	Name string
+}
+
+type FilmDetail struct {
+	Id           int
+	Title        string
+	Release_date string
+	Vote_average float64
+	Poster_path  string
+	Overview     string
+	Runtime      int
+	Tagline      string
+	Genres       []Genre
+}
+
 func get(path string, dest any) error {
 	token := os.Getenv("TMDB_TOKEN")
 	if token == "" {
@@ -61,4 +78,11 @@ func TopRated(page int) ([]Film, error) {
 		return nil, err
 	}
 	return p.Results, nil
+}
+
+func Detail(id int) (FilmDetail, error) {
+	var d FilmDetail
+	path := fmt.Sprintf("/movie/%d?language=fr-FR", id)
+	err := get(path, &d)
+	return d, err
 }

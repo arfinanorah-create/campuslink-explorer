@@ -3,8 +3,8 @@
 <ul class="films">
 {{range .Films}}
 <li>
-{{if .Poster_path}}<img src="https://image.tmdb.org/t/p/w185%7B%7B.Poster_path%7D%7D" alt="Affiche de {{.Title}}">{{end}}
-<strong>{{.Title}}</strong>
+{{if .Poster_path}}<img src="https://image.tmdb.org/t/p/w185{{.Poster_path}}" alt="Affiche de {{.Title}}">{{end}}
+<strong><a href="/film?id={{.Id}}">{{.Title}}</a></strong>
 <span>{{.Release_date}}</span>
 <span>Note : {{printf "%.1f" .Vote_average}}</span>
 </li>
