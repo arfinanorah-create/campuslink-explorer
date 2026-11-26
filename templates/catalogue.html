@@ -1,0 +1,13 @@
+{{template "header" .}}
+<h2>Catalogue</h2>
+<ul class="films">
+{{range .Films}}
+<li>
+{{if .Poster_path}}<img src="https://image.tmdb.org/t/p/w185%7B%7B.Poster_path%7D%7D" alt="Affiche de {{.Title}}">{{end}}
+<strong>{{.Title}}</strong>
+<span>{{.Release_date}}</span>
+<span>Note : {{printf "%.1f" .Vote_average}}</span>
+</li>
+{{end}}
+</ul>
+{{template "footer" .}}

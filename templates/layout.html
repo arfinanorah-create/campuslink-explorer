@@ -1,0 +1,27 @@
+{{define "header"}}<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>{{.Titre}} - CampusLink Explorer</title>
+<link rel="stylesheet" href="/static/style.css">
+</head>
+<body>
+<header>
+<h1>CampusLink Explorer</h1>
+<nav>
+<a href="/">Accueil</a>
+<a href="/catalogue">Catalogue</a>
+</nav>
+</header>
+<main>
+{{end}}
+
+{{define "footer"}}
+</main>
+<footer>
+<p>Donnees : TMDB. Ce site utilise l'API TMDB mais n'est ni approuve ni certifie par TMDB.</p>
+</footer>
+</body>
+</html>
+{{end}}
