@@ -1,5 +1,5 @@
 {{template "header" .}}
-<h2>Catalogue</h2>
+<h2>{{.Titre}}</h2>
 <ul class="films">
 {{range .Films}}
 <li>
@@ -10,4 +10,9 @@
 </li>
 {{end}}
 </ul>
+<p>
+{{if .PagePrec}}<a href="/catalogue?page={{.PagePrec}}">Precedent</a>{{end}}
+Page {{.Page}} sur {{.TotalPages}}
+{{if .PageSuiv}}<a href="/catalogue?page={{.PageSuiv}}">Suivant</a>{{end}}
+</p>
 {{template "footer" .}}

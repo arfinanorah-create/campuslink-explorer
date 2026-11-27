@@ -10,12 +10,18 @@ import (
 
 var tpl = template.Must(template.ParseGlob("templates/*.html"))
 
+const parPage = 20
+
 type PageData struct {
-	Titre   string
-	Films   []Film
-	Film    FilmDetail
-	Code    int
-	Message string
+	Titre      string
+	Films      []Film
+	Film       FilmDetail
+	Code       int
+	Message    string
+	Page       int
+	PagePrec   int
+	PageSuiv   int
+	TotalPages int
 }
 
 func render(w http.ResponseWriter, name string, status int, data PageData) {
@@ -40,13 +46,49 @@ func accueil(w http.ResponseWriter, req *http.Request) {
 }
 
 func catalogue(w http.ResponseWriter, req *http.Request) {
-	films, err := TopRated(1)
+	page := 1
+	texte := req.URL.Query().Get("page")
+	if texte != "" {
+		n, err := strconv.Atoi(texte)
+		if err != nil || n < 1 {
+			erreur(w, 400, "Numero de page invalide.")
+			return
+		}
+		page = n
+	}
+
+	films, err := Films()
 	if err != nil {
 		log.Println("erreur API :", err)
 		erreur(w, 502, "Le service de films ne repond pas pour le moment.")
 		return
 	}
-	render(w, "catalogue.html", 200, PageData{Titre: "Catalogue", Films: films})
+
+	total := (len(films) + parPage - 1) / parPage
+	if page > total {
+		erreur(w, 404, "Cette page du catalogue n'existe pas.")
+		return
+	}
+
+	debut := (page - 1) * parPage
+	fin := debut + parPage
+	if fin > len(films) {
+		fin = len(films)
+	}
+
+	data := PageData{
+		Titre:      "Catalogue",
+		Films:      films[debut:fin],
+		Page:       page,
+		TotalPages: total,
+	}
+	if page > 1 {
+		data.PagePrec = page - 1
+	}
+	if page < total {
+		data.PageSuiv = page + 1
+	}
+	render(w, "catalogue.html", 200, data)
 }
 
 func fiche(w http.ResponseWriter, req *http.Request) {
