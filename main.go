@@ -7,6 +7,7 @@ import (
 	"os"
 	"strconv"
 	"strings"
+	"time"
 )
 
 var tpl = template.Must(template.ParseGlob("templates/*.html"))
@@ -32,6 +33,9 @@ type PageData struct {
 	ParPage       int
 	Similaires    []Film
 	SimilairesErr bool
+	Graphique     template.HTML
+	Stats         Stats
+	StatsOK       bool
 }
 
 func render(w http.ResponseWriter, name string, status int, data PageData) {
@@ -52,7 +56,19 @@ func accueil(w http.ResponseWriter, req *http.Request) {
 		erreur(w, 404, "Cette page n'existe pas.")
 		return
 	}
-	render(w, "accueil.html", 200, PageData{Titre: "Accueil"})
+	data := PageData{Titre: "Accueil"}
+	films, err := Films()
+	if err != nil {
+		log.Println("erreur API :", err)
+	} else {
+		data.Stats = Statistiques(films)
+		data.StatsOK = true
+	}
+	render(w, "accueil.html", 200, data)
+}
+
+func apropos(w http.ResponseWriter, req *http.Request) {
+	render(w, "apropos.html", 200, PageData{Titre: "À propos"})
 }
 
 func catalogue(w http.ResponseWriter, req *http.Request) {
@@ -139,6 +155,8 @@ func catalogue(w http.ResponseWriter, req *http.Request) {
 		fin = len(resultats)
 	}
 
+	genres := ListeGenres()
+
 	data := PageData{
 		Titre:       "Catalogue",
 		Films:       resultats[debut:fin],
@@ -148,9 +166,10 @@ func catalogue(w http.ResponseWriter, req *http.Request) {
 		Q:           f.Q,
 		GenreChoisi: f.Genre,
 		NoteMin:     f.NoteTexte,
-		Genres:      ListeGenres(),
+		Genres:      genres,
 		Tri:         f.Tri,
 		ParPage:     f.ParPage,
+		Graphique:   GraphiqueGenres(resultats, genres),
 	}
 	if page > 1 {
 		data.LienPrec = f.Lien(page - 1)
@@ -192,17 +211,40 @@ func fiche(w http.ResponseWriter, req *http.Request) {
 	})
 }
 
+// securise rattrape toute panique : une requete ne peut pas arreter le serveur.
+func securise(next http.Handler) http.Handler {
+	return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		defer func() {
+			if rec := recover(); rec != nil {
+				log.Println("panique rattrapee :", rec)
+				erreur(w, 500, "Une erreur interne est survenue.")
+			}
+		}()
+		next.ServeHTTP(w, r)
+	})
+}
+
 func main() {
-	http.HandleFunc("/", accueil)
-	http.HandleFunc("/catalogue", catalogue)
-	http.HandleFunc("/film", fiche)
-	http.Handle("/static/", http.StripPrefix("/static/", http.FileServer(http.Dir("static"))))
+	mux := http.NewServeMux()
+	mux.HandleFunc("/", accueil)
+	mux.HandleFunc("/catalogue", catalogue)
+	mux.HandleFunc("/film", fiche)
+	mux.HandleFunc("/apropos", apropos)
+	mux.Handle("/static/", http.StripPrefix("/static/", http.FileServer(http.Dir("static"))))
 
 	port := os.Getenv("PORT")
 	if port == "" {
 		port = "8080"
 	}
 
+	srv := &http.Server{
+		Addr:              ":" + port,
+		Handler:           securise(mux),
+		ReadHeaderTimeout: 5 * time.Second,
+		ReadTimeout:       10 * time.Second,
+		WriteTimeout:      40 * time.Second,
+	}
+
 	log.Println("Serveur lance sur http://localhost:" + port + "/")
-	log.Fatal(http.ListenAndServe(":"+port, nil))
+	log.Fatal(srv.ListenAndServe())
 }

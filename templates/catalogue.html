@@ -37,6 +37,12 @@
 <a href="/catalogue">Reinitialiser</a>
 </form>
 
+<section>
+  <h3>Films par genre</h3>
+  {{.Graphique}}
+  <p><small>Un film peut compter dans plusieurs genres.</small></p>
+</section>
+
 <p>{{.NbResultats}} film(s) trouve(s)</p>
 
 {{if .Films}}

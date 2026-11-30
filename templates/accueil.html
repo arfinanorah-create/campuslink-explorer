@@ -2,4 +2,15 @@
 <h2>Bienvenue</h2>
 <p>Découvre les films les mieux notés et choisis quoi regarder.</p>
 <p><a href="/catalogue">Voir le catalogue</a></p>
+
+{{if .StatsOK}}
+<ul>
+  <li>{{.Stats.NbFilms}} films dans le catalogue</li>
+  <li>Note moyenne : {{printf "%.1f" .Stats.NoteMoyenne}}</li>
+  <li>Film le plus récent : {{.Stats.PlusRecent}} ({{.Stats.DateRecent}})</li>
+</ul>
+{{else}}
+<p>Les chiffres sont indisponibles pour le moment.</p>
+{{end}}
+
 {{template "footer" .}}
