@@ -1,5 +1,28 @@
 {{template "header" .}}
 <h2>{{.Titre}}</h2>
+
+<form method="get" action="/catalogue">
+<label>Recherche
+<input type="text" name="q" value="{{.Q}}" maxlength="100">
+</label>
+<label>Genre
+<select name="genre">
+<option value="0">Tous</option>
+{{range .Genres}}
+<option value="{{.Id}}" {{if eq .Id $.GenreChoisi}}selected{{end}}>{{.Name}}</option>
+{{end}}
+</select>
+</label>
+<label>Note minimale
+<input type="number" name="note_min" min="0" max="10" step="0.1" value="{{.NoteMin}}">
+</label>
+<button type="submit">Filtrer</button>
+<a href="/catalogue">Reinitialiser</a>
+</form>
+
+<p>{{.NbResultats}} film(s) trouve(s)</p>
+
+{{if .Films}}
 <ul class="films">
 {{range .Films}}
 <li>
@@ -10,9 +33,13 @@
 </li>
 {{end}}
 </ul>
+{{else}}
+<p>Aucun film ne correspond a ta recherche.</p>
+{{end}}
+
 <p>
-{{if .PagePrec}}<a href="/catalogue?page={{.PagePrec}}">Precedent</a>{{end}}
+{{if .LienPrec}}<a href="{{.LienPrec}}">Precedent</a>{{end}}
 Page {{.Page}} sur {{.TotalPages}}
-{{if .PageSuiv}}<a href="/catalogue?page={{.PageSuiv}}">Suivant</a>{{end}}
+{{if .LienSuiv}}<a href="{{.LienSuiv}}">Suivant</a>{{end}}
 </p>
 {{template "footer" .}}
