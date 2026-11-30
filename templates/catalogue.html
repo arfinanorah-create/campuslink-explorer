@@ -16,6 +16,23 @@
 <label>Note minimale
 <input type="number" name="note_min" min="0" max="10" step="0.1" value="{{.NoteMin}}">
 </label>
+<label>Trier par
+<select name="tri">
+<option value="" {{if eq .Tri ""}}selected{{end}}>Par defaut</option>
+<option value="note_desc" {{if eq .Tri "note_desc"}}selected{{end}}>Note (decroissante)</option>
+<option value="note_asc" {{if eq .Tri "note_asc"}}selected{{end}}>Note (croissante)</option>
+<option value="date_desc" {{if eq .Tri "date_desc"}}selected{{end}}>Date (recents d'abord)</option>
+<option value="date_asc" {{if eq .Tri "date_asc"}}selected{{end}}>Date (anciens d'abord)</option>
+<option value="titre" {{if eq .Tri "titre"}}selected{{end}}>Titre (A a Z)</option>
+</select>
+</label>
+<label>Par page
+<select name="par_page">
+<option value="10" {{if eq .ParPage 10}}selected{{end}}>10</option>
+<option value="20" {{if eq .ParPage 20}}selected{{end}}>20</option>
+<option value="30" {{if eq .ParPage 30}}selected{{end}}>30</option>
+</select>
+</label>
 <button type="submit">Filtrer</button>
 <a href="/catalogue">Reinitialiser</a>
 </form>

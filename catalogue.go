@@ -2,6 +2,7 @@ package main
 
 import (
 	"net/url"
+	"sort"
 	"strconv"
 	"strings"
 	"sync"
@@ -13,6 +14,17 @@ type Filtres struct {
 	Genre     int
 	NoteMin   float64
 	NoteTexte string
+	Tri       string
+	ParPage   int
+}
+
+var trisValides = map[string]bool{
+	"":          true,
+	"note_desc": true,
+	"note_asc":  true,
+	"date_desc": true,
+	"date_asc":  true,
+	"titre":     true,
 }
 
 func aGenre(f Film, genre int) bool {
@@ -47,7 +59,33 @@ func Filtrer(films []Film, f Filtres) []Film {
 	return res
 }
 
-// Lien construit l'adresse d'une page en gardant la recherche et les filtres.
+// Trier trie la liste (qui est une copie, le cache n'est pas touche).
+func Trier(films []Film, tri string) {
+	switch tri {
+	case "note_desc":
+		sort.SliceStable(films, func(i, j int) bool {
+			return films[i].Vote_average > films[j].Vote_average
+		})
+	case "note_asc":
+		sort.SliceStable(films, func(i, j int) bool {
+			return films[i].Vote_average < films[j].Vote_average
+		})
+	case "date_desc":
+		sort.SliceStable(films, func(i, j int) bool {
+			return films[i].Release_date > films[j].Release_date
+		})
+	case "date_asc":
+		sort.SliceStable(films, func(i, j int) bool {
+			return films[i].Release_date < films[j].Release_date
+		})
+	case "titre":
+		sort.SliceStable(films, func(i, j int) bool {
+			return strings.ToLower(films[i].Title) < strings.ToLower(films[j].Title)
+		})
+	}
+}
+
+// Lien construit l'adresse d'une page en gardant recherche, filtres, tri et nombre par page.
 func (f Filtres) Lien(page int) string {
 	v := url.Values{}
 	if f.Q != "" {
@@ -59,6 +97,10 @@ func (f Filtres) Lien(page int) string {
 	if f.NoteTexte != "" {
 		v.Set("note_min", f.NoteTexte)
 	}
+	if f.Tri != "" {
+		v.Set("tri", f.Tri)
+	}
+	v.Set("par_page", strconv.Itoa(f.ParPage))
 	v.Set("page", strconv.Itoa(page))
 	return "/catalogue?" + v.Encode()
 }
@@ -67,7 +109,7 @@ var muGenres sync.Mutex
 var cacheGenres []Genre
 var cacheGenresHeure time.Time
 
-// ListeGenres garde les genres 1 heure en memoire.
+// ListeGenresCatalogue garde les genres 1 heure en memoire.
 func ListeGenres() []Genre {
 	muGenres.Lock()
 	defer muGenres.Unlock()
