@@ -14,22 +14,24 @@ var tpl = template.Must(template.ParseGlob("templates/*.html"))
 const parPageDefaut = 20
 
 type PageData struct {
-	Titre       string
-	Films       []Film
-	Film        FilmDetail
-	Code        int
-	Message     string
-	Page        int
-	TotalPages  int
-	NbResultats int
-	LienPrec    string
-	LienSuiv    string
-	Q           string
-	GenreChoisi int
-	NoteMin     string
-	Genres      []Genre
-	Tri         string
-	ParPage     int
+	Titre         string
+	Films         []Film
+	Film          FilmDetail
+	Code          int
+	Message       string
+	Page          int
+	TotalPages    int
+	NbResultats   int
+	LienPrec      string
+	LienSuiv      string
+	Q             string
+	GenreChoisi   int
+	NoteMin       string
+	Genres        []Genre
+	Tri           string
+	ParPage       int
+	Similaires    []Film
+	SimilairesErr bool
 }
 
 func render(w http.ResponseWriter, name string, status int, data PageData) {
@@ -165,6 +167,7 @@ func fiche(w http.ResponseWriter, req *http.Request) {
 		erreur(w, 400, "Identifiant de film invalide.")
 		return
 	}
+
 	d, err := Detail(id)
 	if err != nil {
 		log.Println("erreur API :", err)
@@ -175,7 +178,18 @@ func fiche(w http.ResponseWriter, req *http.Request) {
 		}
 		return
 	}
-	render(w, "fiche.html", 200, PageData{Titre: d.Title, Film: d})
+
+	similaires, errSim := Similaires(id)
+	if errSim != nil {
+		log.Println("erreur API similaires :", errSim)
+	}
+
+	render(w, "fiche.html", 200, PageData{
+		Titre:         d.Title,
+		Film:          d,
+		Similaires:    similaires,
+		SimilairesErr: errSim != nil,
+	})
 }
 
 func main() {

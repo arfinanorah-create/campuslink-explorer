@@ -94,6 +94,20 @@ func Genres() ([]Genre, error) {
 	return g.Genres, nil
 }
 
+// Similaires recupere les films similaires (route /movie/{id}/similar).
+// On en garde 6 au maximum pour la fiche.
+func Similaires(id int) ([]Film, error) {
+	var page pageFilms
+	path := fmt.Sprintf("/movie/%d/similar?language=fr-FR", id)
+	if err := get(path, &page); err != nil {
+		return nil, err
+	}
+	if len(page.Results) > 6 {
+		page.Results = page.Results[:6]
+	}
+	return page.Results, nil
+}
+
 var mu sync.Mutex
 var cacheFilms []Film
 var cacheTime time.Time

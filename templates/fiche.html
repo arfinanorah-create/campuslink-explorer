@@ -6,4 +6,23 @@
 <p>Genres : {{range .Film.Genres}}{{.Name}} {{end}}</p>
 <p>{{.Film.Overview}}</p>
 <p><a href="/catalogue">Retour au catalogue</a></p>
+<section>
+  <h2>Films similaires</h2>
+  {{if .SimilairesErr}}
+    <p>Les films similaires sont indisponibles pour le moment.</p>
+  {{else if not .Similaires}}
+    <p>Aucun film similaire trouvé.</p>
+  {{else}}
+    <ul>
+      {{range .Similaires}}
+      <li>
+        <a href="/film?id={{.Id}}">
+          {{if .Poster_path}}<img src="https://image.tmdb.org/t/p/w185{{.Poster_path}}" alt="Affiche de {{.Title}}">{{end}}
+          {{.Title}}
+        </a>
+      </li>
+      {{end}}
+    </ul>
+  {{end}}
+</section>
 {{template "footer" .}}
