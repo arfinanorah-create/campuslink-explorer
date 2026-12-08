@@ -33,8 +33,8 @@ Projet de l'équipe Norah et Valérie, Ynov Nanterre, module Développement Web 
 **Lancer le site depuis un clone propre**
  
 ```
-git clone <adresse du dépôt>
-cd explorer
+git clone https://github.com/arfinanorah-create/campuslink-explorer.git
+cd campuslink-explorer
 ```
  
 Définir le jeton (il n'est jamais écrit dans le dépôt) :
@@ -100,8 +100,8 @@ La colonne « Résultat obtenu » est à remplir après avoir lancé chaque test
 | 3 | `/catalogue?q=zzzzzz` | Recherche sans résultat | « 0 film(s) trouve(s) » et message « Aucun film ne correspond » | OK : « 0 film(s) trouve(s) », message « Aucun film ne correspond a ta recherche. », « Page 1 sur 1 », et le graphique affiche « Pas de données pour le graphique. » au lieu de planter |
 | 4 | `/catalogue?q=GODFATHER` | Recherche en majuscules | Les films dont le titre contient « godfather » sont trouvés | OK : 2 films trouvés (« Le Parrain », « Le Parrain, 2e partie »). La recherche en majuscules marche et trouve aussi grâce au titre original. Le graphique se met à jour (Crime 2, Drame 2) |
 | 5 | `/catalogue?genre=18&note_min=8` | Deux filtres combinés | Seulement des drames notés 8 ou plus, formulaire pré-rempli | OK : 64 films trouvés, « Page 1 sur 4 », graphique cohérent (Drame 64). Toutes les notes affichées sont supérieures ou égales à 8,4. Le lien « Suivant » est `/catalogue?genre=18&note_min=8&page=2&par_page=20` : les deux filtres sont gardés |
-| 6 | `/catalogue?genre=18&par_page=10&page=2` puis clic sur « Suivant » | Pagination avec filtre | Les liens gardent le genre et le nombre par page | |
-| 7 | `/catalogue?tri=note_asc` | Tri croissant | Les films les moins bien notés en premier | |
+| 6 | `/catalogue?genre=18&par_page=10&page=2` puis clic sur « Suivant » | Pagination avec filtre | Les liens gardent le genre et le nombre par page | OK : 64 films trouvés, 10 films par page, « Page 1 sur 7 ». Le lien « Suivant » est `/catalogue?genre=18&page=2&par_page=10` : le genre et le nombre par page sont gardés |
+| 7 | `/catalogue?tri=note_asc` | Tri croissant | Les films les moins bien notés en premier | OK : 100 films, « Page 1 sur 5 ». La liste commence par des films notés 8,2 puis 8,3 (ordre croissant). Le lien « Suivant » est `/catalogue?page=2&par_page=20&tri=note_asc` : le tri est gardé |
 | 8 | `/catalogue?page=abc` | Paramètre invalide | Page d'erreur 400 « Numero de page invalide » | OK : page d'erreur avec le titre « Erreur 400 », le site ne plante pas |
 | 9 | `/catalogue?note_min=15` | Paramètre hors limites | Page d'erreur 400 sur la note minimale | OK : « Erreur 400 », message « La note minimale doit etre un nombre entre 0 et 10. » |
 | 10 | `/catalogue?par_page=50` | Valeur non autorisée | Page d'erreur 400 sur le nombre par page | OK : « Erreur 400 », message « Le nombre par page doit etre 10, 20 ou 30. » |
@@ -113,3 +113,9 @@ La colonne « Résultat obtenu » est à remplir après avoir lancé chaque test
 | 16 | `/catalogue` sans `TMDB_TOKEN` | API coupée | Page d'erreur 502, serveur toujours actif | OK : titre « Erreur 502 », message « Le service de films ne repond pas pour le moment ». Le terminal affiche « erreur API : variable TMDB_TOKEN manquante » à chaque requête et le serveur continue de tourner |
 | 17 | `/` sans `TMDB_TOKEN` | API coupée | Accueil affiché avec « Les chiffres sont indisponibles » | OK : l'accueil s'affiche avec son menu, le texte de bienvenue et le lien « Voir le catalogue », et à la place des chiffres le message « Les chiffres sont indisponibles pour le moment. ». Aucune page cassée |
 | 18 | `/apropos` | Cas normal | Page À propos avec l'équipe et le journal de bord | OK : la page affiche l'équipe (Norah, Valérie), les trois décisions du journal de bord et la section « Avec une semaine de plus », avec le menu et le pied de page communs |
+ 
+## 6. Qui a fait quoi, et usage de l'IA
+ 
+**Répartition du travail** :
+- Norah a rédigé le README et créé le dépôt Git.
+- Valérie a écrit le code du site et l'a envoyé à Norah, qui l'a ajouté au dépôt. Les commits apparaissent donc sous le nom de Norah, mais le code est de Valérie.
