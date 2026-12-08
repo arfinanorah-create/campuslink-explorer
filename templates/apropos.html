@@ -1,0 +1,24 @@
+{{template "header" .}}
+<h2>À propos</h2>
+
+<h3>L'équipe</h3>
+<ul>
+  <li>Norah</li>
+  <li>Valérie</li>
+</ul>
+
+<h3>Journal de bord</h3>
+
+<h4>Décision 1 : garder les films en cache pendant 10 minutes</h4>
+<p>Pourquoi : le catalogue a besoin de 5 pages de l'API TMDB. Sans cache, chaque visite ferait 5 appels, ce qui est lent et risque de dépasser le quota. Avec un cache protégé par un mutex, l'API n'est appelée qu'une fois toutes les 10 minutes.</p>
+
+<h4>Décision 2 : faire la recherche, les filtres et le tri nous-mêmes en Go</h4>
+<p>Pourquoi : le sujet demande de programmer ces fonctions plutôt que d'utiliser celles de l'API. On récupère donc tous les films, puis on les filtre, on les trie et on les découpe en pages côté serveur. Les liens « Précédent » et « Suivant » gardent les filtres grâce à une méthode qui reconstruit l'adresse.</p>
+
+<h4>Décision 3 : générer le graphique en SVG côté serveur</h4>
+<p>Pourquoi : pas besoin de JavaScript ni de bibliothèque externe. Le SVG est construit en Go à partir des films affichés, les noms de genres sont échappés, et le graphique change selon les filtres choisis.</p>
+
+<h3>Avec une semaine de plus</h3>
+<p>Nous ajouterions une page Favoris enregistrée dans un fichier JSON, un mode secours avec une copie locale des films quand l'API ne répond pas, et des tests automatisés sur la recherche, les filtres et la pagination.</p>
+
+{{template "footer" .}}
