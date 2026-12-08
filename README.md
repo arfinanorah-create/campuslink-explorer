@@ -41,12 +41,12 @@ Définir le jeton (il n'est jamais écrit dans le dépôt) :
  
 PowerShell (Windows) :
 ```
-$env:TMDB_TOKEN="votre_jeton"
+$env:TMDB_TOKEN="[text](https://github.com/arfinanorah-create/campuslink-explorer)"
 ```
  
 Bash (Linux, macOS) :
 ```
-export TMDB_TOKEN="votre_jeton"
+export TMDB_TOKEN="[text](https://github.com/arfinanorah-create/campuslink-explorer)"
 ```
  
 Puis :
