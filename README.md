@@ -119,3 +119,6 @@ La colonne « Résultat obtenu » est à remplir après avoir lancé chaque test
 **Répartition du travail** :
 - Norah a rédigé le README et créé le dépôt Git.
 - Valérie a écrit le code du site et l'a envoyé à Norah, qui l'a ajouté au dépôt. Les commits apparaissent donc sous le nom de Norah, mais le code est de Valérie.
+ 
+**Usage de l'IA** : nous avons utilisé l'assistant Claude pour nous aider à corriger des erreurs de compilation, à écrire du CSS (thème clair et sombre, pied de page) et à rédiger ce README et la page À propos.
+Ce que nous avons vérifié : nous avons lancé le site et exécuté le scénario de test du point 5 dans Chrome, en comparant chaque résultat avec ce qui était attendu ; nous avons relu les textes proposés et retiré des fonctions que nous n'avons pas réalisées ; nous avons vérifié que le jeton TMDB n'est pas écrit dans le code.
